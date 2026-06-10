@@ -1,0 +1,2201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>明朝主要皇室人物关系图</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #18212f;
+      --muted: #5f6b7a;
+      --line: #c7d0dc;
+      --line-strong: #8f2637;
+      --royal: #8f2637;
+      --prince: #2d658f;
+      --minister: #30745a;
+      --branch: #7b5a25;
+      --card-w: 238px;
+      --card-h: 146px;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid #d9e1ea;
+      background: rgba(244, 247, 251, 0.96);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: minmax(320px, 1fr) auto;
+      align-items: end;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 16px 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toggle,
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      border: 1px solid #c8d2de;
+      border-radius: 7px;
+      background: #fff;
+      color: #263243;
+      font: inherit;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--royal);
+      cursor: pointer;
+    }
+
+    .icon-button:hover,
+    .toggle:hover {
+      border-color: #9eadbd;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 18px 22px 28px;
+    }
+
+    .tree-shell {
+      overflow-x: auto;
+      border: 1px solid #d5dee9;
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 16px 40px rgba(29, 47, 77, 0.08);
+    }
+
+    .tree-stage {
+      position: relative;
+      width: 1720px;
+      height: 4200px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(24, 33, 47, 0.04) 0 1px, transparent 1px 100%),
+        #fbfcfe;
+      background-size: 64px 64px;
+    }
+
+    .links {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .generation-band {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      border-top: 1px solid rgba(122, 139, 159, 0.22);
+      border-bottom: 1px solid rgba(122, 139, 159, 0.14);
+      background: rgba(245, 248, 252, 0.82);
+    }
+
+    .generation-band:nth-of-type(even) {
+      background: rgba(239, 247, 245, 0.72);
+    }
+
+    .band-label {
+      position: absolute;
+      left: 22px;
+      top: 20px;
+      width: 150px;
+      border-left: 4px solid var(--line-strong);
+      padding-left: 12px;
+    }
+
+    .band-title {
+      display: block;
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    .band-note {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .person-card {
+      position: absolute;
+      z-index: 6;
+      width: var(--card-w);
+      height: var(--card-h);
+      border: 1px solid #d7dfe9;
+      border-left: 5px solid #8795a6;
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(39, 59, 90, 0.09);
+      padding: 12px 12px 11px;
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .person-card:hover,
+    .person-card:focus-visible,
+    .person-card.is-active {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(39, 59, 90, 0.14);
+      outline: none;
+    }
+
+    .person-card.is-active {
+      border-color: #8f2637;
+      box-shadow: 0 0 0 3px rgba(143, 38, 55, 0.12), 0 14px 30px rgba(39, 59, 90, 0.14);
+    }
+
+    .person-card.is-hidden {
+      display: none;
+    }
+
+    .type-emperor {
+      border-left-color: var(--royal);
+      background: #fff8f8;
+    }
+
+    .type-prince {
+      border-left-color: var(--prince);
+      background: #f8fbff;
+    }
+
+    .type-branch {
+      border-left-color: var(--branch);
+      background: #fffaf1;
+    }
+
+    .type-minister {
+      border-left-color: var(--minister);
+      background: #f6fbf8;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 5px 7px;
+      white-space: nowrap;
+    }
+
+    .type-emperor .badge {
+      background: var(--royal);
+    }
+
+    .type-prince .badge {
+      background: var(--prince);
+    }
+
+    .type-branch .badge {
+      background: var(--branch);
+    }
+
+    .type-minister .badge {
+      background: var(--minister);
+    }
+
+    .name-link {
+      min-width: 0;
+      overflow: hidden;
+      color: #111927;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .name-link::after {
+      content: " ↗";
+      color: #68778a;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .name-link:hover {
+      color: var(--royal);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .role,
+    .life,
+    .relation {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .role {
+      margin-top: 12px;
+      color: #2b3849;
+      font-size: 0.91rem;
+      font-weight: 700;
+    }
+
+    .life {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .relation {
+      margin-top: 8px;
+      border-top: 1px solid rgba(133, 148, 166, 0.22);
+      padding-top: 8px;
+      color: #4c596a;
+      font-size: 0.78rem;
+    }
+
+    .detail-panel {
+      position: sticky;
+      top: 106px;
+      align-self: start;
+      border: 1px solid #d5dee9;
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 16px 40px rgba(29, 47, 77, 0.08);
+      padding: 16px;
+    }
+
+    .detail-kicker {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .detail-name {
+      margin: 7px 0 0;
+      color: #111927;
+      font-size: 1.32rem;
+      line-height: 1.25;
+    }
+
+    .detail-role {
+      margin: 8px 0 0;
+      color: #2c3a4d;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 8px;
+      border-top: 1px solid rgba(133, 148, 166, 0.22);
+      padding-top: 8px;
+      color: #465568;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .detail-label {
+      color: #6a7787;
+      font-weight: 700;
+    }
+
+    .detail-summary {
+      margin: 14px 0 0;
+      color: #334155;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .detail-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      border: 1px solid #c8d2de;
+      border-radius: 7px;
+      background: #fff;
+      color: #273548;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .detail-link:hover {
+      border-color: var(--royal);
+      color: var(--royal);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+      border-top: 1px solid rgba(133, 148, 166, 0.22);
+      padding-top: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #4e5d70;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    .swatch-royal {
+      background: var(--royal);
+    }
+
+    .swatch-prince {
+      background: var(--prince);
+    }
+
+    .swatch-branch {
+      background: var(--branch);
+    }
+
+    .swatch-minister {
+      background: var(--minister);
+    }
+
+    .page-foot {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 0 22px 26px;
+      color: #68778a;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 980px) {
+      .header-inner,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      .detail-panel {
+        position: static;
+        order: -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1>明朝宗室谱系图</h1>
+        <p class="subtitle">皇位主线、关键旁支、代表重臣同图呈现；人物卡片保留姓名、身份、寿命与父母关系。</p>
+      </div>
+      <div class="controls" aria-label="图谱显示设置">
+        <label class="toggle">
+          <input id="toggle-branches" type="checkbox" checked>
+          <span>旁支宗室</span>
+        </label>
+        <label class="toggle">
+          <input id="toggle-ministers" type="checkbox" checked>
+          <span>重要臣子</span>
+        </label>
+        <button class="icon-button" id="reset-button" type="button" aria-label="重置选中人物">↻ 重置</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="tree-shell" aria-label="明朝宗室世代图">
+      <div class="tree-stage" id="tree-stage">
+        <svg class="links" id="links" width="1720" height="4200" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <aside class="detail-panel" aria-live="polite">
+      <div class="detail-kicker" id="detail-type">人物</div>
+      <h2 class="detail-name" id="detail-name">朱元璋</h2>
+      <div class="detail-role" id="detail-role">明太祖 / 洪武帝</div>
+      <div class="detail-grid">
+        <div class="detail-row">
+          <span class="detail-label">寿命</span>
+          <span id="detail-life">1328-1398</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">关系</span>
+          <span id="detail-relation">父母：濠州钟离农家；早年身世载述较简</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">世代</span>
+          <span id="detail-band">第1世 · 开国祖源</span>
+        </div>
+      </div>
+      <p class="detail-summary" id="detail-summary">明朝开国皇帝，洪武制度与宗室分封的奠基者。</p>
+      <div class="action-row">
+        <a class="detail-link" id="wiki-link" href="https://zh.wikipedia.org/wiki/朱元璋" target="_blank" rel="noreferrer">维基 ↗</a>
+        <a class="detail-link" id="baidu-link" href="https://baike.baidu.com/search/word?word=%E6%9C%B1%E5%85%83%E7%92%8B" target="_blank" rel="noreferrer">百度 ↗</a>
+      </div>
+      <div class="legend" aria-label="图例">
+        <span class="legend-item"><span class="legend-swatch swatch-royal"></span>皇帝</span>
+        <span class="legend-item"><span class="legend-swatch swatch-prince"></span>太子/亲王</span>
+        <span class="legend-item"><span class="legend-swatch swatch-branch"></span>关键旁支</span>
+        <span class="legend-item"><span class="legend-swatch swatch-minister"></span>臣子</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="page-foot">本图为精选主干版，母系存在争议处以“存争议”标注；扩展人物可继续按同一数据结构添加。</footer>
+
+  <script>
+    const CARD = { width: 238, height: 146 };
+    const TYPE_LABELS = {
+      emperor: "皇帝",
+      prince: "宗室",
+      branch: "旁支",
+      minister: "臣子"
+    };
+
+    const legacyBands = [
+      {
+        id: "gen1",
+        title: "第1世",
+        note: "开国祖源",
+        top: 18,
+        height: 190,
+        nodes: [
+          {
+            id: "zhu-yuanzhang",
+            name: "朱元璋",
+            role: "明太祖 / 洪武帝",
+            life: "1328-1398",
+            relation: "父母：濠州钟离农家；早年身世载述较简",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/朱元璋",
+            x: 620,
+            y: 22,
+            summary: "明朝开国皇帝，洪武制度与宗室分封的奠基者。"
+          }
+        ]
+      },
+      {
+        id: "gen2",
+        title: "第2世",
+        note: "洪武诸子与开国功臣",
+        top: 230,
+        height: 255,
+        nodes: [
+          {
+            id: "zhu-biao",
+            name: "朱标",
+            role: "懿文太子",
+            life: "1355-1392",
+            relation: "父：朱元璋；母：马皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱标",
+            parentIds: ["zhu-yuanzhang"],
+            x: 225,
+            y: 34,
+            summary: "朱元璋长子，生前被确立为皇太子；其早逝直接改变了皇位继承格局。"
+          },
+          {
+            id: "zhu-shuang",
+            name: "朱樉",
+            role: "秦王",
+            life: "1356-1395",
+            relation: "父：朱元璋；母：马皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱樉",
+            parentIds: ["zhu-yuanzhang"],
+            x: 495,
+            y: 34,
+            summary: "洪武诸王之一，秦藩始封，代表明初藩王分封体系。"
+          },
+          {
+            id: "zhu-gang",
+            name: "朱棡",
+            role: "晋王",
+            life: "1358-1398",
+            relation: "父：朱元璋；母：马皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱棡",
+            parentIds: ["zhu-yuanzhang"],
+            x: 765,
+            y: 34,
+            summary: "分封太原的晋王，是洪武朝北方藩镇布局中的重要宗室。"
+          },
+          {
+            id: "zhu-di",
+            name: "朱棣",
+            role: "燕王 / 永乐帝",
+            life: "1360-1424",
+            relation: "父：朱元璋；母：马皇后（存争议）",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明成祖",
+            parentIds: ["zhu-yuanzhang"],
+            x: 1035,
+            y: 34,
+            summary: "燕王出身，靖难之后即位，迁都北京并推动永乐朝的大规模建设与对外活动。"
+          },
+          {
+            id: "zhu-su",
+            name: "朱橚",
+            role: "周王",
+            life: "1361-1425",
+            relation: "父：朱元璋；母：马皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱橚",
+            parentIds: ["zhu-yuanzhang"],
+            x: 1305,
+            y: 34,
+            summary: "洪武诸王之一，周藩始封，也以医药与著述活动闻名。"
+          },
+          {
+            id: "liu-ji",
+            name: "刘伯温",
+            role: "开国谋臣",
+            life: "1311-1375",
+            relation: "关联：朱元璋 / 洪武开国",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/刘基",
+            x: 340,
+            y: 162,
+            summary: "名刘基，参与明初军事与制度筹划，后世常以“刘伯温”称之。"
+          },
+          {
+            id: "li-shanchang",
+            name: "李善长",
+            role: "中书左丞相",
+            life: "1314-1390",
+            relation: "关联：朱元璋 / 洪武中枢",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/李善长",
+            x: 670,
+            y: 162,
+            summary: "明初功臣集团的核心人物之一，长期处于洪武朝中央政务枢纽。"
+          },
+          {
+            id: "xu-da",
+            name: "徐达",
+            role: "魏国公 / 大将军",
+            life: "1332-1385",
+            relation: "关联：朱元璋 / 北伐名将",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/徐达",
+            x: 1000,
+            y: 162,
+            summary: "明初最重要的军事统帅之一，北伐与边防布局影响深远。"
+          }
+        ]
+      },
+      {
+        id: "gen3",
+        title: "第3世",
+        note: "建文、靖难与永乐诸子",
+        top: 515,
+        height: 255,
+        nodes: [
+          {
+            id: "zhu-yunwen",
+            name: "朱允炆",
+            role: "建文帝",
+            life: "1377-1402后不详",
+            relation: "父：朱标；母：吕氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/建文帝",
+            parentIds: ["zhu-biao"],
+            x: 245,
+            y: 34,
+            summary: "朱标之子，继位后推行削藩，靖难之役后下落成为明史悬案。"
+          },
+          {
+            id: "zhu-gaochi",
+            name: "朱高炽",
+            role: "洪熙帝 / 仁宗",
+            life: "1378-1425",
+            relation: "父：朱棣；母：徐皇后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明仁宗",
+            parentIds: ["zhu-di"],
+            x: 765,
+            y: 34,
+            summary: "永乐太子，继位时间短，但政治取向较为宽和，为仁宣之治开端。"
+          },
+          {
+            id: "zhu-gaoxu",
+            name: "朱高煦",
+            role: "汉王",
+            life: "1380-1426",
+            relation: "父：朱棣；母：徐皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱高煦",
+            parentIds: ["zhu-di"],
+            x: 1035,
+            y: 34,
+            summary: "永乐帝之子，因军功与储位问题长期成为宗室政治中的不稳定因素。"
+          },
+          {
+            id: "zhu-gaosui",
+            name: "朱高燧",
+            role: "赵王",
+            life: "1383-1431",
+            relation: "父：朱棣；母：徐皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱高燧",
+            parentIds: ["zhu-di"],
+            x: 1305,
+            y: 34,
+            summary: "永乐帝之子，赵藩代表人物，与仁宗、汉王共同构成永乐后继格局。"
+          },
+          {
+            id: "fang-xiaoru",
+            name: "方孝孺",
+            role: "翰林学士",
+            life: "1357-1402",
+            relation: "关联：朱允炆 / 建文朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/方孝孺",
+            x: 245,
+            y: 162,
+            summary: "建文朝重要文臣，靖难后因拒绝草诏而成为明初政治记忆中的标志人物。"
+          },
+          {
+            id: "yao-guangxiao",
+            name: "姚广孝",
+            role: "靖难谋士",
+            life: "1335-1418",
+            relation: "关联：朱棣 / 永乐朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/姚广孝",
+            x: 765,
+            y: 162,
+            summary: "参与策划靖难，是朱棣夺位与永乐政局中的关键谋士。"
+          },
+          {
+            id: "xie-jin",
+            name: "解缙",
+            role: "内阁文臣",
+            life: "1369-1415",
+            relation: "关联：朱棣 / 永乐文治",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/解缙",
+            x: 1095,
+            y: 162,
+            summary: "永乐朝文臣，主持《永乐大典》相关工作，是早期内阁文臣代表。"
+          }
+        ]
+      },
+      {
+        id: "gen4",
+        title: "第4世",
+        note: "仁宣之治",
+        top: 800,
+        height: 225,
+        nodes: [
+          {
+            id: "zhu-zhanji",
+            name: "朱瞻基",
+            role: "宣德帝 / 宣宗",
+            life: "1398-1435",
+            relation: "父：朱高炽；母：张皇后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明宣宗",
+            parentIds: ["zhu-gaochi"],
+            x: 765,
+            y: 38,
+            summary: "承接洪熙朝路线，宣德时期政治较稳，与仁宗并称“仁宣之治”。"
+          },
+          {
+            id: "yang-shiqi",
+            name: "杨士奇",
+            role: "内阁辅臣",
+            life: "1365-1444",
+            relation: "关联：仁宣朝 / 三杨",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/杨士奇",
+            x: 330,
+            y: 58,
+            summary: "仁宣时期重要内阁辅臣，与杨荣、杨溥并称“三杨”。"
+          },
+          {
+            id: "yang-rong",
+            name: "杨荣",
+            role: "内阁辅臣",
+            life: "1371-1440",
+            relation: "关联：仁宣朝 / 三杨",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/杨荣",
+            x: 1085,
+            y: 58,
+            summary: "永乐至宣德间的重要文臣，参与军政与内阁事务。"
+          },
+          {
+            id: "yang-pu",
+            name: "杨溥",
+            role: "内阁辅臣",
+            life: "1372-1446",
+            relation: "关联：仁宣朝 / 三杨",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/杨溥",
+            x: 1355,
+            y: 58,
+            summary: "仁宣时期内阁重臣，与杨士奇、杨荣共同代表早期内阁政治。"
+          }
+        ]
+      },
+      {
+        id: "gen5",
+        title: "第5世",
+        note: "正统、景泰与土木之变",
+        top: 1055,
+        height: 225,
+        nodes: [
+          {
+            id: "zhu-qizhen",
+            name: "朱祁镇",
+            role: "英宗 / 正统、天顺",
+            life: "1427-1464",
+            relation: "父：朱瞻基；母：孙皇后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明英宗",
+            parentIds: ["zhu-zhanji"],
+            x: 625,
+            y: 38,
+            summary: "经历土木之变、被俘与复辟，个人命运与明中期政治剧烈转折相连。"
+          },
+          {
+            id: "zhu-qiyu",
+            name: "朱祁钰",
+            role: "景泰帝 / 代宗",
+            life: "1428-1457",
+            relation: "父：朱瞻基；母：吴氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明代宗",
+            parentIds: ["zhu-zhanji"],
+            x: 895,
+            y: 38,
+            summary: "土木之变后即位，依靠于谦等人稳定北京局势，后因夺门之变退场。"
+          },
+          {
+            id: "yu-qian",
+            name: "于谦",
+            role: "兵部尚书",
+            life: "1398-1457",
+            relation: "关联：朱祁钰 / 北京保卫战",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/于谦",
+            x: 1165,
+            y: 58,
+            summary: "北京保卫战的关键人物，在景泰朝维持军政局面，后死于夺门之变。"
+          }
+        ]
+      },
+      {
+        id: "gen6",
+        title: "第6世",
+        note: "成化、弘治与旁支伏线",
+        top: 1310,
+        height: 255,
+        nodes: [
+          {
+            id: "zhu-jianshen",
+            name: "朱见深",
+            role: "成化帝 / 宪宗",
+            life: "1447-1487",
+            relation: "父：朱祁镇；母：周氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明宪宗",
+            parentIds: ["zhu-qizhen"],
+            x: 420,
+            y: 32,
+            summary: "英宗之子，成化朝恢复中枢秩序，亦留下万贵妃、汪直等复杂政治印记。"
+          },
+          {
+            id: "zhu-youtang",
+            name: "朱祐樘",
+            role: "弘治帝 / 孝宗",
+            life: "1470-1505",
+            relation: "父：朱见深；母：纪氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明孝宗",
+            parentIds: ["zhu-jianshen"],
+            x: 690,
+            y: 32,
+            summary: "弘治帝以整饬政治闻名，后世多称“弘治中兴”。"
+          },
+          {
+            id: "zhu-houzhao",
+            name: "朱厚照",
+            role: "正德帝 / 武宗",
+            life: "1491-1521",
+            relation: "父：朱祐樘；母：张皇后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明武宗",
+            parentIds: ["zhu-youtang"],
+            x: 960,
+            y: 32,
+            summary: "孝宗之子，无子而终，使皇位转入兴献王一支。"
+          },
+          {
+            id: "zhu-youyuan",
+            name: "朱祐杬",
+            role: "兴献王",
+            life: "1476-1519",
+            relation: "父：朱见深；母：邵宸妃",
+            type: "branch",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱祐杬",
+            parentIds: ["zhu-jianshen"],
+            x: 1230,
+            y: 32,
+            summary: "明宪宗之子，嘉靖帝朱厚熜之父；正德帝无子后，其子入继大统。"
+          },
+          {
+            id: "liu-jian",
+            name: "刘健",
+            role: "弘治内阁首辅",
+            life: "1433-1526",
+            relation: "关联：朱祐樘 / 弘治朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/刘健",
+            x: 555,
+            y: 160,
+            summary: "弘治朝内阁重臣，代表孝宗时期较稳健的中枢政治。"
+          },
+          {
+            id: "wang-shouren",
+            name: "王守仁",
+            role: "兵部尚书 / 思想家",
+            life: "1472-1529",
+            relation: "关联：正德、嘉靖之际",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/王守仁",
+            x: 885,
+            y: 160,
+            summary: "兼具军事、地方治理与思想影响，处在正德至嘉靖过渡期。"
+          }
+        ]
+      },
+      {
+        id: "gen7",
+        title: "第7世",
+        note: "嘉靖、隆庆与改革前夜",
+        top: 1595,
+        height: 245,
+        nodes: [
+          {
+            id: "zhu-houcong",
+            name: "朱厚熜",
+            role: "嘉靖帝 / 世宗",
+            life: "1507-1567",
+            relation: "父：朱祐杬；母：蒋氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/嘉靖帝",
+            parentIds: ["zhu-youyuan"],
+            x: 520,
+            y: 36,
+            summary: "由兴献王一支入继大统，大礼议与嘉靖朝政治由此展开。"
+          },
+          {
+            id: "zhu-zaiji",
+            name: "朱载坖",
+            role: "隆庆帝 / 穆宗",
+            life: "1537-1572",
+            relation: "父：朱厚熜；母：康妃杜氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明穆宗",
+            parentIds: ["zhu-houcong"],
+            x: 850,
+            y: 36,
+            summary: "嘉靖帝之子，隆庆朝承前启后，为万历初年改革提供过渡。"
+          },
+          {
+            id: "xia-yan",
+            name: "夏言",
+            role: "嘉靖内阁首辅",
+            life: "1482-1548",
+            relation: "关联：朱厚熜 / 嘉靖朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/夏言",
+            x: 210,
+            y: 58,
+            summary: "嘉靖朝重要阁臣，围绕礼制、边政与权力斗争留下深刻印记。"
+          },
+          {
+            id: "xu-jie",
+            name: "徐阶",
+            role: "嘉靖、隆庆阁臣",
+            life: "1503-1583",
+            relation: "关联：朱厚熜 / 朱载坖",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/徐阶",
+            x: 1180,
+            y: 58,
+            summary: "嘉靖后期至隆庆初年的重要内阁人物，在高拱、张居正前承接中枢政治。"
+          }
+        ]
+      },
+      {
+        id: "gen8",
+        title: "第8世",
+        note: "万历、国本与晚明",
+        top: 1870,
+        height: 210,
+        nodes: [
+          {
+            id: "zhu-yijun",
+            name: "朱翊钧",
+            role: "万历帝 / 神宗",
+            life: "1563-1620",
+            relation: "父：朱载坖；母：李太后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明神宗",
+            parentIds: ["zhu-zaiji"],
+            x: 450,
+            y: 32,
+            summary: "在位时间很长，前期有张居正改革，后期国本之争与财政军政压力加剧。"
+          },
+          {
+            id: "zhu-changluo",
+            name: "朱常洛",
+            role: "泰昌帝 / 光宗",
+            life: "1582-1620",
+            relation: "父：朱翊钧；母：王恭妃",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明光宗",
+            parentIds: ["zhu-yijun"],
+            x: 720,
+            y: 32,
+            summary: "万历帝长子，国本之争焦点人物，在位仅一月。"
+          },
+          {
+            id: "zhu-changxun",
+            name: "朱常洵",
+            role: "福王",
+            life: "1586-1641",
+            relation: "父：朱翊钧；母：郑贵妃",
+            type: "branch",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱常洵",
+            parentIds: ["zhu-yijun"],
+            x: 990,
+            y: 32,
+            summary: "万历帝之子，因国本之争长期牵动朝局，后来成为福藩核心人物。"
+          },
+          {
+            id: "zhang-juzheng",
+            name: "张居正",
+            role: "万历内阁首辅",
+            life: "1525-1582",
+            relation: "关联：朱翊钧 / 万历初政",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/张居正",
+            x: 180,
+            y: 52,
+            summary: "万历初年主持改革，影响财政、考成法与国家治理。"
+          },
+          {
+            id: "sun-chengzong",
+            name: "孙承宗",
+            role: "辽东经略",
+            life: "1563-1638",
+            relation: "关联：朱由校 / 辽东防务",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/孙承宗",
+            x: 1260,
+            y: 52,
+            summary: "晚明辽东防务的重要人物，天启、崇祯间与边防局势紧密相关。"
+          }
+        ]
+      },
+      {
+        id: "gen9",
+        title: "第9世",
+        note: "天启、崇祯与终局",
+        top: 2110,
+        height: 330,
+        nodes: [
+          {
+            id: "zhu-youxiao",
+            name: "朱由校",
+            role: "天启帝 / 熹宗",
+            life: "1605-1627",
+            relation: "父：朱常洛；母：王才人",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明熹宗",
+            parentIds: ["zhu-changluo"],
+            x: 590,
+            y: 36,
+            summary: "光宗之子，天启朝内廷、阉党与边防问题交织。"
+          },
+          {
+            id: "zhu-youjian",
+            name: "朱由检",
+            role: "崇祯帝 / 思宗",
+            life: "1611-1644",
+            relation: "父：朱常洛；母：刘淑女",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/崇祯帝",
+            parentIds: ["zhu-changluo"],
+            x: 860,
+            y: 36,
+            summary: "明朝最后一位皇帝，面对财政、边患、农民军与党争多重压力。"
+          },
+          {
+            id: "yuan-chonghuan",
+            name: "袁崇焕",
+            role: "蓟辽督师",
+            life: "1584-1630",
+            relation: "关联：朱由检 / 辽东战局",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/袁崇焕",
+            x: 260,
+            y: 58,
+            summary: "晚明辽东军事人物，崇祯初年受重用又迅速获罪。"
+          },
+          {
+            id: "lu-xiangsheng",
+            name: "卢象升",
+            role: "兵部尚书",
+            life: "1600-1639",
+            relation: "关联：朱由检 / 崇祯战局",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/卢象升",
+            x: 1180,
+            y: 58,
+            summary: "崇祯朝重要军事官员，参与对农民军与后金战事。"
+          },
+          {
+            id: "zhu-cilang",
+            name: "朱慈烺",
+            role: "皇太子",
+            life: "1629-1644后不详",
+            relation: "父：朱由检；母：周皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱慈烺",
+            parentIds: ["zhu-youjian"],
+            x: 860,
+            y: 164,
+            summary: "崇祯帝长子，明亡时被册为皇太子，清军入关后下落多有不同记载。"
+          }
+        ]
+      }
+    ];
+
+    const bands = [
+      {
+        id: "gen1",
+        title: "第1世",
+        note: "开国祖源",
+        top: 18,
+        height: 190,
+        nodes: [
+          {
+            id: "zhu-yuanzhang",
+            name: "朱元璋",
+            role: "明太祖 / 洪武帝",
+            life: "1328-1398",
+            relation: "父：朱世珍；母：陈氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/朱元璋",
+            x: 620,
+            y: 22,
+            summary: "明朝开国皇帝，洪武制度、功臣政治与宗室分封的奠基者。"
+          }
+        ]
+      },
+      {
+        id: "gen2",
+        title: "第2世",
+        note: "洪武诸子与开国功臣",
+        top: 230,
+        height: 345,
+        nodes: [
+          {
+            id: "zhu-biao",
+            name: "朱标",
+            role: "懿文太子",
+            life: "1355-1392",
+            relation: "父：朱元璋；母：马皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱标",
+            parentIds: ["zhu-yuanzhang"],
+            x: 120,
+            y: 34,
+            summary: "朱元璋长子，生前被确立为皇太子；其早逝直接改变了皇位继承格局。"
+          },
+          {
+            id: "zhu-shuang",
+            name: "朱樉",
+            role: "秦王",
+            life: "1356-1395",
+            relation: "父：朱元璋；母：马皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱樉",
+            parentIds: ["zhu-yuanzhang"],
+            x: 390,
+            y: 34,
+            summary: "洪武诸王之一，秦藩始封，代表明初藩王分封体系。"
+          },
+          {
+            id: "zhu-gang",
+            name: "朱棡",
+            role: "晋王",
+            life: "1358-1398",
+            relation: "父：朱元璋；母：马皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱棡",
+            parentIds: ["zhu-yuanzhang"],
+            x: 660,
+            y: 34,
+            summary: "分封太原的晋王，是洪武朝北方藩镇布局中的重要宗室。"
+          },
+          {
+            id: "zhu-di",
+            name: "朱棣",
+            role: "燕王 / 永乐帝",
+            life: "1360-1424",
+            relation: "父：朱元璋；母：马皇后（生母存争议）",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明成祖",
+            parentIds: ["zhu-yuanzhang"],
+            x: 930,
+            y: 34,
+            summary: "燕王出身，靖难之后即位，迁都北京并推动永乐朝的大规模建设与对外活动。"
+          },
+          {
+            id: "zhu-su",
+            name: "朱橚",
+            role: "周王",
+            life: "1361-1425",
+            relation: "父：朱元璋；母：马皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱橚",
+            parentIds: ["zhu-yuanzhang"],
+            x: 1200,
+            y: 34,
+            summary: "洪武诸王之一，周藩始封，也以医药与著述活动闻名。"
+          },
+          {
+            id: "liu-ji",
+            name: "刘伯温",
+            role: "开国谋臣",
+            life: "1311-1375",
+            relation: "关联：朱元璋 / 洪武开国",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/刘基",
+            x: 250,
+            y: 190,
+            summary: "名刘基，参与明初军事与制度筹划，后世常以“刘伯温”称之。"
+          },
+          {
+            id: "li-shanchang",
+            name: "李善长",
+            role: "中书左丞相",
+            life: "1314-1390",
+            relation: "关联：朱元璋 / 洪武中枢",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/李善长",
+            x: 580,
+            y: 190,
+            summary: "明初功臣集团的核心人物之一，长期处于洪武朝中央政务枢纽。"
+          },
+          {
+            id: "xu-da",
+            name: "徐达",
+            role: "魏国公 / 大将军",
+            life: "1332-1385",
+            relation: "关联：朱元璋 / 北伐名将",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/徐达",
+            x: 910,
+            y: 190,
+            summary: "明初最重要的军事统帅之一，北伐与边防布局影响深远。"
+          }
+        ]
+      },
+      {
+        id: "gen3",
+        title: "第3世",
+        note: "建文与永乐诸子",
+        top: 605,
+        height: 345,
+        nodes: [
+          {
+            id: "zhu-yunwen",
+            name: "朱允炆",
+            role: "建文帝",
+            life: "1377-1402后不详",
+            relation: "父：朱标；母：吕氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/建文帝",
+            parentIds: ["zhu-biao"],
+            x: 220,
+            y: 34,
+            summary: "朱标之子，继位后推行削藩，靖难之役后下落成为明史悬案。"
+          },
+          {
+            id: "zhu-gaochi",
+            name: "朱高炽",
+            role: "洪熙帝 / 仁宗",
+            life: "1378-1425",
+            relation: "父：朱棣；母：徐皇后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明仁宗",
+            parentIds: ["zhu-di"],
+            x: 670,
+            y: 34,
+            summary: "永乐太子，继位时间短，但政治取向较为宽和，为仁宣之治开端。"
+          },
+          {
+            id: "zhu-gaoxu",
+            name: "朱高煦",
+            role: "汉王",
+            life: "1380-1426",
+            relation: "父：朱棣；母：徐皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱高煦",
+            parentIds: ["zhu-di"],
+            x: 940,
+            y: 34,
+            summary: "永乐帝之子，因军功与储位问题长期成为宗室政治中的不稳定因素。"
+          },
+          {
+            id: "zhu-gaosui",
+            name: "朱高燧",
+            role: "赵王",
+            life: "1383-1431",
+            relation: "父：朱棣；母：徐皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱高燧",
+            parentIds: ["zhu-di"],
+            x: 1210,
+            y: 34,
+            summary: "永乐帝之子，赵藩代表人物，与仁宗、汉王共同构成永乐后继格局。"
+          },
+          {
+            id: "fang-xiaoru",
+            name: "方孝孺",
+            role: "翰林学士",
+            life: "1357-1402",
+            relation: "关联：朱允炆 / 建文朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/方孝孺",
+            x: 220,
+            y: 190,
+            summary: "建文朝重要文臣，靖难后因拒绝草诏而成为明初政治记忆中的标志人物。"
+          },
+          {
+            id: "yao-guangxiao",
+            name: "姚广孝",
+            role: "靖难谋士",
+            life: "1335-1418",
+            relation: "关联：朱棣 / 永乐朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/姚广孝",
+            x: 670,
+            y: 190,
+            summary: "参与策划靖难，是朱棣夺位与永乐政局中的关键谋士。"
+          },
+          {
+            id: "xie-jin",
+            name: "解缙",
+            role: "内阁文臣",
+            life: "1369-1415",
+            relation: "关联：朱棣 / 永乐文治",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/解缙",
+            x: 1000,
+            y: 190,
+            summary: "永乐朝文臣，主持《永乐大典》相关工作，是早期内阁文臣代表。"
+          }
+        ]
+      },
+      {
+        id: "gen4",
+        title: "第4世",
+        note: "宣德与仁宣之治",
+        top: 980,
+        height: 240,
+        nodes: [
+          {
+            id: "zhu-zhanji",
+            name: "朱瞻基",
+            role: "宣德帝 / 宣宗",
+            life: "1398-1435",
+            relation: "父：朱高炽；母：张皇后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明宣宗",
+            parentIds: ["zhu-gaochi"],
+            x: 740,
+            y: 38,
+            summary: "承接洪熙朝路线，宣德时期政治较稳，与仁宗并称“仁宣之治”。"
+          },
+          {
+            id: "yang-shiqi",
+            name: "杨士奇",
+            role: "内阁辅臣",
+            life: "1365-1444",
+            relation: "关联：朱瞻基 / 三杨",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/杨士奇",
+            x: 250,
+            y: 58,
+            summary: "仁宣时期重要内阁辅臣，与杨荣、杨溥并称“三杨”。"
+          },
+          {
+            id: "yang-rong",
+            name: "杨荣",
+            role: "内阁辅臣",
+            life: "1371-1440",
+            relation: "关联：朱瞻基 / 三杨",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/杨荣",
+            x: 1040,
+            y: 58,
+            summary: "永乐至宣德间的重要文臣，参与军政与内阁事务。"
+          },
+          {
+            id: "yang-pu",
+            name: "杨溥",
+            role: "内阁辅臣",
+            life: "1372-1446",
+            relation: "关联：朱瞻基 / 三杨",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/杨溥",
+            x: 1310,
+            y: 58,
+            summary: "仁宣时期内阁重臣，与杨士奇、杨荣共同代表早期内阁政治。"
+          }
+        ]
+      },
+      {
+        id: "gen5",
+        title: "第5世",
+        note: "正统、景泰与土木之变",
+        top: 1250,
+        height: 240,
+        nodes: [
+          {
+            id: "zhu-qizhen",
+            name: "朱祁镇",
+            role: "英宗 / 正统、天顺",
+            life: "1427-1464",
+            relation: "父：朱瞻基；母：孙皇后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明英宗",
+            parentIds: ["zhu-zhanji"],
+            x: 610,
+            y: 38,
+            summary: "经历土木之变、被俘与复辟，个人命运与明中期政治剧烈转折相连。"
+          },
+          {
+            id: "zhu-qiyu",
+            name: "朱祁钰",
+            role: "景泰帝 / 代宗",
+            life: "1428-1457",
+            relation: "父：朱瞻基；母：吴贤妃",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明代宗",
+            parentIds: ["zhu-zhanji"],
+            x: 880,
+            y: 38,
+            summary: "土木之变后即位，依靠于谦等人稳定北京局势，后因夺门之变退场。"
+          },
+          {
+            id: "yu-qian",
+            name: "于谦",
+            role: "兵部尚书",
+            life: "1398-1457",
+            relation: "关联：朱祁钰 / 北京保卫战",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/于谦",
+            x: 1150,
+            y: 58,
+            summary: "北京保卫战的关键人物，在景泰朝维持军政局面，后死于夺门之变。"
+          }
+        ]
+      },
+      {
+        id: "gen6",
+        title: "第6世",
+        note: "成化一代",
+        top: 1520,
+        height: 240,
+        nodes: [
+          {
+            id: "zhu-jianshen",
+            name: "朱见深",
+            role: "成化帝 / 宪宗",
+            life: "1447-1487",
+            relation: "父：朱祁镇；母：周太后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明宪宗",
+            parentIds: ["zhu-qizhen"],
+            x: 610,
+            y: 38,
+            summary: "英宗之子，成化朝恢复中枢秩序，亦留下万贵妃、汪直等复杂政治印记。"
+          },
+          {
+            id: "li-xian",
+            name: "李贤",
+            role: "成化初内阁重臣",
+            life: "1408-1467",
+            relation: "关联：朱见深 / 成化初政",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/李贤_(明朝)",
+            x: 900,
+            y: 58,
+            summary: "英宗复辟后至宪宗初年的重要阁臣，参与稳定中枢政局。"
+          }
+        ]
+      },
+      {
+        id: "gen7",
+        title: "第7世",
+        note: "弘治与兴献王支",
+        top: 1790,
+        height: 260,
+        nodes: [
+          {
+            id: "zhu-youtang",
+            name: "朱祐樘",
+            role: "弘治帝 / 孝宗",
+            life: "1470-1505",
+            relation: "父：朱见深；母：纪太后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明孝宗",
+            parentIds: ["zhu-jianshen"],
+            x: 520,
+            y: 38,
+            summary: "弘治帝以整饬政治闻名，后世多称“弘治中兴”。"
+          },
+          {
+            id: "zhu-youyuan",
+            name: "朱祐杬",
+            role: "兴献王",
+            life: "1476-1519",
+            relation: "父：朱见深；母：邵宸妃",
+            type: "branch",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱祐杬",
+            parentIds: ["zhu-jianshen"],
+            x: 900,
+            y: 38,
+            summary: "明宪宗之子，嘉靖帝朱厚熜之父；正德帝无子后，其子入继大统。"
+          },
+          {
+            id: "liu-jian",
+            name: "刘健",
+            role: "弘治内阁首辅",
+            life: "1433-1526",
+            relation: "关联：朱祐樘 / 弘治朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/刘健",
+            x: 240,
+            y: 58,
+            summary: "弘治朝内阁重臣，代表孝宗时期较稳健的中枢政治。"
+          },
+          {
+            id: "li-dongyang",
+            name: "李东阳",
+            role: "内阁大学士",
+            life: "1447-1516",
+            relation: "关联：朱祐樘 / 弘治朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/李东阳",
+            x: 1280,
+            y: 58,
+            summary: "弘治、正德间的重要文臣，与刘健、谢迁并为弘治中枢代表。"
+          }
+        ]
+      },
+      {
+        id: "gen8",
+        title: "第8世",
+        note: "正德与嘉靖入继",
+        top: 2080,
+        height: 280,
+        nodes: [
+          {
+            id: "zhu-houzhao",
+            name: "朱厚照",
+            role: "正德帝 / 武宗",
+            life: "1491-1521",
+            relation: "父：朱祐樘；母：张皇后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明武宗",
+            parentIds: ["zhu-youtang"],
+            x: 520,
+            y: 38,
+            summary: "孝宗之子，无子而终，使皇位转入兴献王一支。"
+          },
+          {
+            id: "zhu-houcong",
+            name: "朱厚熜",
+            role: "嘉靖帝 / 世宗",
+            life: "1507-1567",
+            relation: "父：朱祐杬；母：蒋太后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/嘉靖帝",
+            parentIds: ["zhu-youyuan"],
+            x: 900,
+            y: 38,
+            summary: "由兴献王一支入继大统，大礼议与嘉靖朝政治由此展开。"
+          },
+          {
+            id: "yang-tinghe",
+            name: "杨廷和",
+            role: "内阁首辅",
+            life: "1459-1529",
+            relation: "关联：朱厚照 / 嘉靖入继",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/杨廷和",
+            x: 240,
+            y: 58,
+            summary: "正德末至嘉靖初年的中枢人物，参与迎立嘉靖帝。"
+          },
+          {
+            id: "wang-shouren",
+            name: "王守仁",
+            role: "兵部尚书 / 思想家",
+            life: "1472-1529",
+            relation: "关联：朱厚照 / 朱厚熜",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/王守仁",
+            x: 1280,
+            y: 58,
+            summary: "兼具军事、地方治理与思想影响，处在正德至嘉靖过渡期。"
+          }
+        ]
+      },
+      {
+        id: "gen9",
+        title: "第9世",
+        note: "嘉靖诸子与隆庆",
+        top: 2390,
+        height: 345,
+        nodes: [
+          {
+            id: "zhu-zairui",
+            name: "朱载𡓝",
+            role: "庄敬太子",
+            life: "1536-1549",
+            relation: "父：朱厚熜；母：王贵妃",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱载𡓝",
+            parentIds: ["zhu-houcong"],
+            x: 480,
+            y: 34,
+            summary: "嘉靖帝庶次子，曾被立为皇太子，早逝后追谥庄敬。"
+          },
+          {
+            id: "zhu-zaiji",
+            name: "朱载坖",
+            role: "隆庆帝 / 穆宗",
+            life: "1537-1572",
+            relation: "父：朱厚熜；母：康妃杜氏",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明穆宗",
+            parentIds: ["zhu-houcong"],
+            x: 760,
+            y: 34,
+            summary: "嘉靖帝之子，隆庆朝承前启后，为万历初年改革提供过渡。"
+          },
+          {
+            id: "xia-yan",
+            name: "夏言",
+            role: "嘉靖内阁首辅",
+            life: "1482-1548",
+            relation: "关联：朱厚熜 / 嘉靖朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/夏言",
+            x: 200,
+            y: 190,
+            summary: "嘉靖朝重要阁臣，围绕礼制、边政与权力斗争留下深刻印记。"
+          },
+          {
+            id: "yan-song",
+            name: "严嵩",
+            role: "嘉靖内阁首辅",
+            life: "1480-1567",
+            relation: "关联：朱厚熜 / 嘉靖朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/严嵩",
+            x: 760,
+            y: 190,
+            summary: "嘉靖中后期权势极盛的阁臣，是嘉靖政治斗争中的核心人物。"
+          },
+          {
+            id: "xu-jie",
+            name: "徐阶",
+            role: "嘉靖、隆庆阁臣",
+            life: "1503-1583",
+            relation: "关联：朱厚熜 / 朱载坖",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/徐阶",
+            x: 1040,
+            y: 190,
+            summary: "嘉靖后期至隆庆初年的重要内阁人物，在高拱、张居正前承接中枢政治。"
+          }
+        ]
+      },
+      {
+        id: "gen10",
+        title: "第10世",
+        note: "万历与隆庆诸子",
+        top: 2765,
+        height: 260,
+        nodes: [
+          {
+            id: "zhu-yijun",
+            name: "朱翊钧",
+            role: "万历帝 / 神宗",
+            life: "1563-1620",
+            relation: "父：朱载坖；母：李太后",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明神宗",
+            parentIds: ["zhu-zaiji"],
+            x: 740,
+            y: 36,
+            summary: "在位时间很长，前期有张居正改革，后期国本之争与财政军政压力加剧。"
+          },
+          {
+            id: "zhu-yiliu",
+            name: "朱翊镠",
+            role: "潞王",
+            life: "1568-1614",
+            relation: "父：朱载坖；母：李太后",
+            type: "branch",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱翊镠",
+            parentIds: ["zhu-zaiji"],
+            x: 1010,
+            y: 36,
+            summary: "明穆宗之子，万历帝同母弟，代表隆庆后诸王支系。"
+          },
+          {
+            id: "gao-gong",
+            name: "高拱",
+            role: "隆庆内阁首辅",
+            life: "1513-1578",
+            relation: "关联：朱载坖 / 隆庆朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/高拱",
+            x: 430,
+            y: 56,
+            summary: "隆庆朝重要阁臣，万历初与张居正权力交替密切相关。"
+          },
+          {
+            id: "zhang-juzheng",
+            name: "张居正",
+            role: "万历内阁首辅",
+            life: "1525-1582",
+            relation: "关联：朱翊钧 / 万历初政",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/张居正",
+            x: 1280,
+            y: 56,
+            summary: "万历初年主持改革，影响财政、考成法与国家治理。"
+          }
+        ]
+      },
+      {
+        id: "gen11",
+        title: "第11世",
+        note: "国本之争与晚明诸王",
+        top: 3055,
+        height: 330,
+        nodes: [
+          {
+            id: "zhu-changluo",
+            name: "朱常洛",
+            role: "泰昌帝 / 光宗",
+            life: "1582-1620",
+            relation: "父：朱翊钧；母：王恭妃",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明光宗",
+            parentIds: ["zhu-yijun"],
+            x: 470,
+            y: 34,
+            summary: "万历帝长子，国本之争焦点人物，在位仅一月。"
+          },
+          {
+            id: "zhu-changxun",
+            name: "朱常洵",
+            role: "福王",
+            life: "1586-1641",
+            relation: "父：朱翊钧；母：郑贵妃",
+            type: "branch",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱常洵",
+            parentIds: ["zhu-yijun"],
+            x: 740,
+            y: 34,
+            summary: "万历帝之子，因国本之争长期牵动朝局，后来成为福藩核心人物。"
+          },
+          {
+            id: "zhu-changying",
+            name: "朱常瀛",
+            role: "桂端王",
+            life: "1597-1645",
+            relation: "父：朱翊钧；母：李敬妃",
+            type: "branch",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱常瀛",
+            parentIds: ["zhu-yijun"],
+            x: 1010,
+            y: 34,
+            summary: "明神宗第七子，桂藩宗室，后为永历帝朱由榔之父。"
+          },
+          {
+            id: "ye-xianggao",
+            name: "叶向高",
+            role: "万历、天启阁臣",
+            life: "1559-1627",
+            relation: "关联：朱常洛 / 晚明中枢",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/叶向高",
+            x: 200,
+            y: 190,
+            summary: "晚明内阁重臣，经历万历、泰昌、天启政局转换。"
+          }
+        ]
+      },
+      {
+        id: "gen12",
+        title: "第12世",
+        note: "天启、崇祯与南明旁支",
+        top: 3415,
+        height: 365,
+        nodes: [
+          {
+            id: "zhu-youxiao",
+            name: "朱由校",
+            role: "天启帝 / 熹宗",
+            life: "1605-1627",
+            relation: "父：朱常洛；母：王才人",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/明熹宗",
+            parentIds: ["zhu-changluo"],
+            x: 330,
+            y: 34,
+            summary: "光宗之子，天启朝内廷、阉党与边防问题交织。"
+          },
+          {
+            id: "zhu-youjian",
+            name: "朱由检",
+            role: "崇祯帝 / 思宗",
+            life: "1611-1644",
+            relation: "父：朱常洛；母：刘淑女",
+            type: "emperor",
+            link: "https://zh.wikipedia.org/wiki/崇祯帝",
+            parentIds: ["zhu-changluo"],
+            x: 600,
+            y: 34,
+            summary: "明朝最后一位皇帝，面对财政、边患、农民军与党争多重压力。"
+          },
+          {
+            id: "zhu-yousong",
+            name: "朱由崧",
+            role: "南明弘光帝",
+            life: "1607-1646",
+            relation: "父：朱常洵；母：姚氏",
+            type: "branch",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/弘光帝",
+            parentIds: ["zhu-changxun"],
+            x: 870,
+            y: 34,
+            summary: "福王朱常洵之子，明亡后在南京被拥立，是南明弘光政权君主。"
+          },
+          {
+            id: "zhu-youlang",
+            name: "朱由榔",
+            role: "南明永历帝",
+            life: "1623-1662",
+            relation: "父：朱常瀛；母：马贵人",
+            type: "branch",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/永历帝",
+            parentIds: ["zhu-changying"],
+            x: 1140,
+            y: 34,
+            summary: "桂端王朱常瀛之子，南明永历政权君主，是明宗室终局的重要人物。"
+          },
+          {
+            id: "wei-zhongxian",
+            name: "魏忠贤",
+            role: "司礼监秉笔太监",
+            life: "1568-1627",
+            relation: "关联：朱由校 / 天启朝",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/魏忠贤",
+            x: 60,
+            y: 190,
+            summary: "天启朝权势极盛的宦官人物，与东林党争、晚明内廷政治密切相关。"
+          },
+          {
+            id: "sun-chengzong",
+            name: "孙承宗",
+            role: "辽东经略",
+            life: "1563-1638",
+            relation: "关联：朱由校 / 朱由检",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/孙承宗",
+            x: 600,
+            y: 190,
+            summary: "晚明辽东防务的重要人物，天启、崇祯间与边防局势紧密相关。"
+          },
+          {
+            id: "yuan-chonghuan",
+            name: "袁崇焕",
+            role: "蓟辽督师",
+            life: "1584-1630",
+            relation: "关联：朱由检 / 辽东战局",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/袁崇焕",
+            x: 1140,
+            y: 190,
+            summary: "晚明辽东军事人物，崇祯初年受重用又迅速获罪。"
+          }
+        ]
+      },
+      {
+        id: "gen13",
+        title: "第13世",
+        note: "明末余绪",
+        top: 3810,
+        height: 260,
+        nodes: [
+          {
+            id: "zhu-cilang",
+            name: "朱慈烺",
+            role: "皇太子",
+            life: "1629-1644后不详",
+            relation: "父：朱由检；母：周皇后",
+            type: "prince",
+            side: true,
+            link: "https://zh.wikipedia.org/wiki/朱慈烺",
+            parentIds: ["zhu-youjian"],
+            x: 600,
+            y: 36,
+            summary: "崇祯帝长子，明亡时被册为皇太子，清军入关后下落多有不同记载。"
+          },
+          {
+            id: "shi-kefa",
+            name: "史可法",
+            role: "南明督师",
+            life: "1601-1645",
+            relation: "关联：朱由崧 / 弘光政权",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/史可法",
+            x: 870,
+            y: 56,
+            summary: "弘光政权重臣，扬州守城事迹成为南明记忆的重要部分。"
+          },
+          {
+            id: "li-dingguo",
+            name: "李定国",
+            role: "南明抗清将领",
+            life: "1621-1662",
+            relation: "关联：朱由榔 / 永历政权",
+            type: "minister",
+            link: "https://zh.wikipedia.org/wiki/李定国",
+            x: 1140,
+            y: 56,
+            summary: "永历政权重要军事人物，在西南抗清战事中影响突出。"
+          }
+        ]
+      }
+    ];
+
+    const stage = document.getElementById("tree-stage");
+    const links = document.getElementById("links");
+    const toggleBranches = document.getElementById("toggle-branches");
+    const toggleMinisters = document.getElementById("toggle-ministers");
+    const resetButton = document.getElementById("reset-button");
+    const allNodes = [];
+    const nodeMap = new Map();
+    let activeId = "zhu-yuanzhang";
+
+    function sourceName(node) {
+      return node.name.replace(/[（(].*?[）)]/g, "");
+    }
+
+    function baiduUrl(node) {
+      return `https://baike.baidu.com/search/word?word=${encodeURIComponent(sourceName(node))}`;
+    }
+
+    function absoluteNode(node) {
+      const band = bands.find((item) => item.id === node.bandId);
+      return {
+        x: node.x,
+        y: band.top + node.y
+      };
+    }
+
+    function renderBands() {
+      bands.forEach((band, index) => {
+        const bandEl = document.createElement("section");
+        bandEl.className = "generation-band";
+        bandEl.style.top = `${band.top}px`;
+        bandEl.style.height = `${band.height}px`;
+        bandEl.style.zIndex = 1;
+
+        const label = document.createElement("div");
+        label.className = "band-label";
+        label.innerHTML = `<span class="band-title">${band.title}</span><span class="band-note">${band.note}</span>`;
+        bandEl.appendChild(label);
+        stage.appendChild(bandEl);
+
+        band.nodes.forEach((node) => {
+          node.bandId = band.id;
+          node.bandTitle = `${band.title} · ${band.note}`;
+          allNodes.push(node);
+          nodeMap.set(node.id, node);
+        });
+      });
+    }
+
+    function renderCards() {
+      allNodes.forEach((node) => {
+        const pos = absoluteNode(node);
+        const card = document.createElement("article");
+        card.className = `person-card type-${node.type}`;
+        card.dataset.id = node.id;
+        card.dataset.type = node.type;
+        card.tabIndex = 0;
+        card.style.left = `${pos.x}px`;
+        card.style.top = `${pos.y}px`;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `查看${node.name}本页详情`);
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="badge">${TYPE_LABELS[node.type]}</span>
+            <a class="name-link" href="${node.link}" target="_blank" rel="noreferrer" title="打开${node.name}百科">${node.name}</a>
+          </div>
+          <div class="role">${node.role}</div>
+          <div class="life">${node.life}</div>
+          <div class="relation">${node.relation}</div>
+        `;
+        card.addEventListener("click", () => selectNode(node.id));
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectNode(node.id);
+          }
+        });
+        card.querySelector(".name-link").addEventListener("click", (event) => {
+          event.stopPropagation();
+        });
+        stage.appendChild(card);
+      });
+    }
+
+    function isVisible(node) {
+      if (!toggleMinisters.checked && node.type === "minister") {
+        return false;
+      }
+      if (!toggleBranches.checked && node.side) {
+        return false;
+      }
+      return true;
+    }
+
+    function centerBottom(node) {
+      const pos = absoluteNode(node);
+      return {
+        x: pos.x + CARD.width / 2,
+        y: pos.y + CARD.height
+      };
+    }
+
+    function centerTop(node) {
+      const pos = absoluteNode(node);
+      return {
+        x: pos.x + CARD.width / 2,
+        y: pos.y
+      };
+    }
+
+    function drawLinks() {
+      links.innerHTML = "";
+      allNodes.forEach((child) => {
+        if (!child.parentIds || !isVisible(child)) {
+          return;
+        }
+        child.parentIds.forEach((parentId) => {
+          const parent = nodeMap.get(parentId);
+          if (!parent || !isVisible(parent)) {
+            return;
+          }
+          const start = centerBottom(parent);
+          const end = centerTop(child);
+          const midY = (start.y + end.y) / 2;
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", `M ${start.x} ${start.y} C ${start.x} ${midY}, ${end.x} ${midY}, ${end.x} ${end.y}`);
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", child.type === "emperor" ? "rgba(143, 38, 55, 0.64)" : "rgba(93, 111, 132, 0.45)");
+          path.setAttribute("stroke-width", child.type === "emperor" ? "3" : "2");
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("stroke-linejoin", "round");
+          links.appendChild(path);
+        });
+      });
+    }
+
+    function applyVisibility() {
+      allNodes.forEach((node) => {
+        const card = stage.querySelector(`[data-id="${node.id}"]`);
+        card.classList.toggle("is-hidden", !isVisible(node));
+      });
+      if (!isVisible(nodeMap.get(activeId))) {
+        const firstVisible = allNodes.find(isVisible);
+        if (firstVisible) {
+          activeId = firstVisible.id;
+        }
+      }
+      selectNode(activeId);
+      drawLinks();
+    }
+
+    function selectNode(id) {
+      const node = nodeMap.get(id);
+      if (!node) {
+        return;
+      }
+      activeId = id;
+      allNodes.forEach((item) => {
+        const card = stage.querySelector(`[data-id="${item.id}"]`);
+        card.classList.toggle("is-active", item.id === id);
+      });
+      document.getElementById("detail-type").textContent = TYPE_LABELS[node.type];
+      document.getElementById("detail-name").textContent = node.name;
+      document.getElementById("detail-role").textContent = node.role;
+      document.getElementById("detail-life").textContent = node.life;
+      document.getElementById("detail-relation").textContent = node.relation;
+      document.getElementById("detail-band").textContent = node.bandTitle;
+      document.getElementById("detail-summary").textContent = node.summary;
+      document.getElementById("wiki-link").href = node.link;
+      document.getElementById("baidu-link").href = baiduUrl(node);
+    }
+
+    renderBands();
+    renderCards();
+    applyVisibility();
+
+    toggleBranches.addEventListener("change", applyVisibility);
+    toggleMinisters.addEventListener("change", applyVisibility);
+    resetButton.addEventListener("click", () => {
+      toggleBranches.checked = true;
+      toggleMinisters.checked = true;
+      applyVisibility();
+      selectNode("zhu-yuanzhang");
+      stage.closest(".tree-shell").scrollTo({ left: 520, top: 0, behavior: "smooth" });
+    });
+  </script>
+  <script src="./ming-royal-family-data.js"></script>
+  <script src="./ming-royal-family-app.js"></script>
+</body>
+</html>
